@@ -1,0 +1,22 @@
+# Verified against data.sfgov.org on 2026-07-14
+socrata_base_url: https://data.sfgov.org/resource
+
+datasets:
+  "311":
+    key: "311"
+    socrata_id: vw6y-z8j6
+    resource_name: 311 Cases
+    bronze_table: bronze.socrata_311_cases
+    pk_column: service_request_id
+    cursor_column: updated_datetime
+    # Inspected: updated_datetime is ISO8601 and updates when cases close/change
+    page_size: 1000
+
+  police:
+    key: police
+    socrata_id: wg3w-h783
+    resource_name: Police Department Incident Reports
+    bronze_table: bronze.socrata_police_incidents
+    pk_column: incident_id  # verify in Phase 3 exploration
+    cursor_column: incident_datetime  # provisional; confirm before Phase 3 load
+    page_size: 1000
