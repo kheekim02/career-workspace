@@ -6,13 +6,22 @@ Personal career helper for resume tailoring, portfolio site, and cover letters.
 
 ```
 career-workspace/
-├── assets/           # Resume PDFs, headshots, exports
+├── .cursor/
+│   ├── agents/       # Specialized subagents
+│   ├── rules/        # File-scoped agent rules
+│   └── skills/       # Project skills (@mention in chat)
 ├── cover-letters/    # Tailored cover letters (one file per role)
 ├── resume/           # Resume versions + keyword analysis
 │   ├── profile.md    # Master profile (source of truth)
 │   └── keyword_matcher.py
 └── website/          # Portfolio HTML/CSS
 ```
+
+## Related portfolio repos
+
+| Project | Repo |
+|---------|------|
+| DataSF Civic Analytics Warehouse | [kheekim02/datasf-civic-warehouse](https://github.com/kheekim02/datasf-civic-warehouse) |
 
 ## Tasks
 
