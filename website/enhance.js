@@ -36,7 +36,12 @@
         const id = a.getAttribute("href");
         if (id.length < 2) return;
         const el = document.querySelector(id);
-        if (el) { e.preventDefault(); lenis.scrollTo(el, { offset: -70 }); }
+        if (el) {
+          e.preventDefault();
+          const navEl = document.getElementById("nav");
+          const navH = navEl ? navEl.offsetHeight : 70;
+          lenis.scrollTo(el, { offset: -(navH + 12) });
+        }
       });
     });
   }
@@ -70,7 +75,7 @@
   if ("IntersectionObserver" in window && !reduced) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); } });
-    }, { threshold: 0.1, rootMargin: "0px 0px -8% 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px 0px 0px" });
     reveals.forEach((el) => io.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("visible"));
@@ -83,15 +88,17 @@
   let ticking = false;
   function render(y) {
     if (nav) nav.classList.toggle("scrolled", y > 40);
+    /* the floating bar waits until the hero figures have scrolled away */
+    const qb = document.getElementById("quick-bar");
+    if (qb) qb.classList.toggle("qb-hidden", y < (window.innerHeight || 800) * 0.35);
     if (reduced) return;
     const vh = window.innerHeight || 800;
     if (y <= vh) {
       const p = y / vh;
       if (heroInner) {
-        heroInner.style.transform = "translateY(" + (y * 0.22) + "px)";
-        heroInner.style.opacity = String(Math.max(1 - p * 1.25, 0));
+        heroInner.style.transform = "translateY(" + (y * 0.12) + "px)";
       }
-      if (heroCanvas) heroCanvas.style.transform = "translateY(" + (y * 0.12) + "px)";
+      if (heroCanvas) heroCanvas.style.transform = "translateY(" + (y * 0.06) + "px)";
     }
   }
   function curY() {
@@ -142,20 +149,16 @@
     ctx.beginPath();
     ctx.moveTo(pa.x, pa.y);
     ctx.quadraticCurveTo(cx, cy, pb.x, pb.y);
-    ctx.strokeStyle = "rgba(201,162,39,0.22)";
+    ctx.strokeStyle = "rgba(201,162,39,0.18)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
   function drawNode(n) {
     const p = pos(n);
-    ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(201,162,39,0.06)"; ctx.fill();
-    ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(201,162,39,0.55)"; ctx.fill();
-    ctx.font = "500 10px 'JetBrains Mono', monospace";
-    ctx.fillStyle = "rgba(138,129,112,0.7)";
-    ctx.textAlign = "center";
-    ctx.fillText(n.label, p.x, p.y + 22);
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(201,162,39,0.45)"; ctx.fill();
   }
   function packetPos(pkt) {
     const [a, b] = EDGES[pkt.edge];
