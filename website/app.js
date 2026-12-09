@@ -11,46 +11,62 @@ const COLORS = {
   skill:   "#9a72c4",   /* muted violet */
 };
 
-const GROUP_ANCHORS = {
-  person:  { x: 0,    y: 0    },
-  org:     { x: -160, y: -120 },
-  project: { x: 170,  y: -80  },
-  skill:   { x: 0,    y: 150  },
+const DEG = Math.PI / 180;
+/* Deterministic home positions (hub + compass sectors). Angles in radians, 0 = east. */
+const HOME_SEEDS = {
+  me:        { r: 0,   a: 0 },
+  gia:       { r: 96,  a: 214 * DEG },
+  frontsignal: { r: 150, a: 326 * DEG },
+  ucdavis:   { r: 150, a: 250 * DEG },
+  berkeley:  { r: 96,  a: 290 * DEG },
+  alpha:     { r: 148, a: 12 * DEG },
+  cleantech: { r: 152, a: 48 * DEG },
+  pathwise:  { r: 146, a: 82 * DEG },
+  fnf:       { r: 140, a: 118 * DEG },
+  football:  { r: 134, a: 152 * DEG },
+  harmony:   { r: 128, a: 186 * DEG },
 };
+const SKILL_HOME = { r: 210, a0: 200 * DEG, a1: 340 * DEG };
+/* Lift the default cluster — projects sit on the lower arc so the bbox sits below center. */
+const HOME_OFFSET_Y = -42;
 
 const NODES = [
   { id: "me", group: "person", label: "Geoffrey Kim",
-    desc: "Data engineer & UC Berkeley Data Science graduate. I build production pipelines, data lakes/warehouses, and ML/NLP systems.",
-    desc_ko: "데이터 엔지니어이자 UC 버클리 데이터 사이언스 졸업생. 프로덕션 파이프라인, 데이터 레이크/웨어하우스, ML/NLP 시스템을 구축합니다.",
-    meta: ["Python", "SQL", "Spark", "Bilingual EN/KR"] },
-  { id: "gka", group: "org", label: "Global Key Advisors",
-    desc: "Financial Data Analyst (Jan 2026–Present). Built SEC data pipelines, a PostgreSQL research warehouse, NLP/graph systems for quant research, and a startup-success scoring AI with UC Davis CS on Cleantech Open data.",
-    desc_ko: "재무 데이터 분석가 (2026년 1월–현재). SEC 데이터 파이프라인, PostgreSQL 연구 웨어하우스, 퀀트 리서치용 NLP/그래프 시스템, Cleantech Open 데이터 기반 UC Davis CS와의 스타트업 성공 예측 AI를 구축했습니다.",
-    meta: ["Jan 2026 – Present", "Data Engineering", "Quant Research"] },
+    desc: "UC Berkeley Data Science graduate building data and AI systems. Product Development and AI at FrontSignal; previously Financial Data Analyst at Global Insight Advisors.",
+    desc_ko: "데이터와 AI 시스템을 만드는 UC 버클리 데이터 사이언스 졸업생. FrontSignal 제품 개발 및 AI 담당, 이전 Global Insight Advisors 재무 데이터 분석가.",
+    meta: ["Python", "SQL", "AWS", "Neo4j"] },
+  { id: "gia", group: "org", label: "Global Insight Advisors",
+    desc: "Financial Data Analyst (Jan–Nov 2026). Built a point-in-time industry taxonomy from 650k+ SEC filings, ran a causal study on 585 matched pairs, and expanded the MarketLattice LLM agent.",
+    desc_ko: "재무 데이터 분석가 (2026년 1월–11월). 65만+ SEC 공시로 시점 기준 산업 분류를 구축하고, 585개 매칭 쌍으로 인과 분석을 수행했으며, MarketLattice LLM 에이전트를 확장했습니다.",
+    meta: ["Jan – Nov 2026", "Financial Data", "Causal Inference"] },
+  { id: "frontsignal", group: "org", label: "FrontSignal",
+    desc: "Product Development and AI (Nov 2026–Present). AI due-diligence platform for early-stage investors, spun out of Global Insight Advisors. Owns AWS Cognito sign-in and per-company data isolation, designed usage-based Stripe billing, and benchmarked PDF extraction.",
+    desc_ko: "제품 개발 및 AI (2026년 11월–현재). Global Insight Advisors에서 분사한 초기 투자자용 AI 실사 플랫폼. AWS Cognito 로그인과 회사별 데이터 격리, 사용량 기반 Stripe 결제, PDF 추출 벤치마크를 담당합니다.",
+    meta: ["Nov 2026 – Present", "AWS", "OpenTofu", "Stripe"] },
   { id: "ucdavis", group: "org", label: "UC Davis CS",
     desc: "Research collaboration with Prof. Vladimir Filkov on an AI system that scores early-stage startup success likelihood from engineered features on Cleantech Open accelerator data.",
     desc_ko: "Vladimir Filkov 교수와 Cleantech Open 액셀러레이터 데이터의 엔지니어링된 특성으로 초기 스타트업 성공 가능성을 점수화하는 AI 시스템 연구 협업.",
     meta: ["Prof. Vladimir Filkov", "Startup scoring", "Feature engineering"] },
   { id: "berkeley", group: "org", label: "UC Berkeley",
-    desc: "B.A. Data Science, May 2026. GPA 3.81, completed in 3 years. Changemaker & Entrepreneurship & Technology (SCET) certificates.",
-    desc_ko: "데이터 사이언스 학사, 2026년 5월. GPA 3.81, 3년 만에 졸업. Changemaker 및 기업가정신·기술(SCET) 수료증 취득.",
-    meta: ["B.A. Data Science", "GPA 3.81", "2026"] },
-  { id: "alpha", group: "project", label: "Alpha Signals",
-    desc: "Quant SEC-event research pipeline. Tests whether corporate events in filings predict returns — from text sentiment to a GNN over a Neo4j knowledge graph, fully autonomous daily.",
-    desc_ko: "퀀트 SEC 이벤트 리서치 파이프라인. 공시의 기업 이벤트가 수익률을 예측하는지 검증 — 텍스트 감성 분석에서 Neo4j 지식 그래프 기반 GNN까지, 완전 자동화된 일일 실행.",
-    meta: ["Python", "Neo4j", "GNN", "PostgreSQL"], link: "https://github.com/kheekim02" },
-  { id: "cleantech", group: "project", label: "Startup Scoring",
-    desc: "AI system that predicts startup success likelihood from engineered features on Cleantech Open data — the world's largest cleantech accelerator (2,100+ ventures). Built with UC Davis CS (Prof. Vladimir Filkov); drawing interest from a Japanese national accelerator.",
-    desc_ko: "Cleantech Open 데이터의 엔지니어링된 특성으로 스타트업 성공 가능성을 예측하는 AI 시스템 — 세계 최대 클린테크 액셀러레이터(2,100+ 벤처). UC Davis CS(Vladimir Filkov 교수)와 공동 구축, 일본 국가 액셀러레이터 관심 유치.",
-    meta: ["Feature engineering", "Cleantech Open", "UC Davis"], link: "https://www.cleantechopen.org/" },
+    desc: "B.A. Data Science Graduate (3-year track). GPA 3.81. Changemaker & Entrepreneurship & Technology (SCET) certificates.",
+    desc_ko: "데이터 사이언스 학사 졸업 (3년 트랙). GPA 3.81. Changemaker 및 기업가정신·기술(SCET) 수료증 취득.",
+    meta: ["B.A. Data Science", "GPA 3.81", "Graduated"] },
+  { id: "alpha", group: "project", label: "MarketLattice",
+    desc: "LLM agent that answers cause-and-effect questions about companies from SEC data. Neo4j graph of 4.49M insider trades and 3.02M corporate events with nightly refresh, plus an exact-quote tool over a 78 GB filing archive.",
+    desc_ko: "SEC 데이터로 기업에 관한 인과 질문에 답하는 LLM 에이전트. 내부자 거래 449만 건과 기업 이벤트 302만 건의 Neo4j 그래프(매일 갱신), 78 GB 공시 아카이브의 정확한 인용 도구.",
+    meta: ["Neo4j", "LLM", "4.49M Trades", "Point-in-Time"] },
+  { id: "cleantech", group: "project", label: "CleanTech Judging",
+    desc: "Judging platform for CleanTech Open 2025, hosted on Vercel and Supabase PostgreSQL: side-by-side PDF review, judge login and assignment, live score saving and CSV export for a 92-startup cohort on a 282-question rubric.",
+    desc_ko: "CleanTech Open 2025 심사 플랫폼 (Vercel, Supabase PostgreSQL): PDF 나란히 보기, 심사위원 로그인과 배정, 실시간 점수 저장, CSV 내보내기. 92개 스타트업, 282개 문항 평가.",
+    meta: ["Vercel", "Supabase", "92 Startups"], link: "https://www.cleantechopen.org/" },
   { id: "pathwise", group: "project", label: "PathWise",
-    desc: "Intelligent iOS running app generating elevation-controlled, geofenced routing loops with native turn-by-turn navigation. Sub-2-second route generation. Presented at Berkeley's startup pitch competition.",
-    desc_ko: "고도 제어 및 지오펜스 기반 러닝 루트를 생성하는 지능형 iOS 러닝 앱. 네이티브 턴바이턴 내비게이션, 2초 미만 경로 생성. 버클리 스타트업 피치 대회에서 발표.",
+    desc: "iOS running app (Spring 2026) that routes loops to a target elevation, with a backend that scores city crime and traffic data every 30 minutes. Routes in under 2 seconds. Presented at a Berkeley startup pitch competition.",
+    desc_ko: "목표 고도에 맞춰 러닝 루프를 만드는 iOS 앱 (2026년 봄). 백엔드가 30분마다 도시 범죄·교통 데이터를 점수화합니다. 2초 미만 경로 생성. 버클리 스타트업 피치 대회에서 발표.",
     meta: ["Swift", "FastAPI", "PostGIS", "GraphHopper"], link: "https://github.com/kheekim02" },
   { id: "fnf", group: "project", label: "FamiliesNotFees",
-    desc: "Research with Prof. Jill Berrick: statistical modeling on national child-welfare data to inform foster-care policy. Built Tableau dashboards & the site (4,000+ views).",
-    desc_ko: "Jill Berrick 교수와의 연구: 위탁 양육 정책 개선을 위한 전국 아동 복지 데이터 통계 모델링. Tableau 대시보드 및 웹사이트 구축 (4,000+ 조회수).",
-    meta: ["Statistics", "Tableau", "Policy"] },
+    desc: "Student researcher with Prof. Jill Berrick (Aug 2024 – May 2026). Developed the project's WordPress website and maintained Tableau maps of national child-welfare data used by state policymakers and advocates; 4,000+ views.",
+    desc_ko: "Jill Berrick 교수 연구팀 학생 연구원 (2024년 8월–2026년 5월). 프로젝트 WordPress 웹사이트를 개발하고, 주 정책 입안자와 옹호자가 사용하는 전국 아동 복지 데이터 Tableau 지도를 관리했습니다. 조회수 4,000+.",
+    meta: ["Aug 2024 – May 2026", "WordPress", "Tableau", "Policy"] },
   { id: "football", group: "project", label: "Football Analysis",
     desc: "AI/ML football analytics platform that extracts real-time performance data from video. Computer-vision pipelines for player detection, multi-object tracking, and camera perspective transformation for spatial-temporal modeling.",
     desc_ko: "영상에서 실시간 경기 데이터를 추출하는 AI/ML 축구 분석 플랫폼. 선수 감지, 다중 객체 추적, 카메라 원근 변환을 위한 컴퓨터 비전 파이프라인으로 시공간 모델링 수행.",
@@ -61,11 +77,11 @@ const NODES = [
     meta: ["librosa", "PSOLA", "PySide6"] },
   { id: "python",   group: "skill", label: "Python",     desc: "Primary language: Pandas, Polars, FastAPI, concurrent pipelines.", desc_ko: "주력 언어: Pandas, Polars, FastAPI, 동시성 파이프라인.", meta: ["Pandas","Polars","FastAPI"] },
   { id: "sql",      group: "skill", label: "SQL",        desc: "Advanced SQL, schema design, query-planner diagnostics, performance tuning.", desc_ko: "고급 SQL, 스키마 설계, 쿼리 플래너 진단, 성능 튜닝.", meta: ["Schema design","Tuning"] },
-  { id: "postgres", group: "skill", label: "PostgreSQL", desc: "Research warehouse: 33M+ records, TOAST tuning, modular schemas.", desc_ko: "연구 웨어하우스: 3,300만+ 레코드, TOAST 튜닝, 모듈식 스키마.", meta: ["Warehouse","TOAST"] },
-  { id: "neo4j",    group: "skill", label: "Neo4j",      desc: "Knowledge graphs of corporate relationships extracted from filings.", desc_ko: "공시에서 추출한 기업 관계 지식 그래프.", meta: ["Knowledge graph"] },
-  { id: "spark",    group: "skill", label: "Spark",      desc: "Distributed processing on a Linux analytics cluster.", desc_ko: "리눅스 분석 클러스터에서의 분산 처리.", meta: ["Distributed"] },
-  { id: "ml",       group: "skill", label: "ML / NLP",   desc: "Local LLM inference (Ollama), Graph Neural Networks, entity resolution, backtesting.", desc_ko: "로컬 LLM 추론 (Ollama), 그래프 신경망, 엔티티 해상도, 백테스팅.", meta: ["LLM","GNN"] },
-  { id: "infra",    group: "skill", label: "Infra / DevOps", desc: "Linux, cron/systemd, SSH tunneling, Docker, multi-host orchestration.", desc_ko: "리눅스, cron/systemd, SSH 터널링, Docker, 멀티 호스트 오케스트레이션.", meta: ["Linux","Docker"] },
+  { id: "postgres", group: "skill", label: "PostgreSQL", desc: "Research data in PostgreSQL for SEC filings and insider trades; Supabase PostgreSQL for the CleanTech Open judging platform.", desc_ko: "SEC 공시와 내부자 거래 연구 데이터, CleanTech Open 심사 플랫폼의 Supabase PostgreSQL.", meta: ["Research data","Supabase"] },
+  { id: "neo4j",    group: "skill", label: "Neo4j",      desc: "MarketLattice graph of 4.49M insider trades and 3.02M corporate events, refreshed nightly.", desc_ko: "내부자 거래 449만 건과 기업 이벤트 302만 건의 MarketLattice 그래프 (매일 갱신).", meta: ["Knowledge graph","Cypher"] },
+  { id: "spark",    group: "skill", label: "Spark",      desc: "Spark pipelines for SEC filings and insider-trade research data.", desc_ko: "SEC 공시와 내부자 거래 연구 데이터를 위한 Spark 파이프라인.", meta: ["PySpark"] },
+  { id: "ml",       group: "skill", label: "AI / Causal", desc: "LLM agents and document pipelines (Docling, Ollama), RAG, and causal inference with propensity-score matching and difference-in-differences.", desc_ko: "LLM 에이전트와 문서 파이프라인(Docling, Ollama), RAG, 성향점수 매칭과 이중차분법을 활용한 인과 추론.", meta: ["LLM","RAG","PSM / DiD"] },
+  { id: "infra",    group: "skill", label: "Cloud / Infra", desc: "AWS (Cognito, IAM, Lambda, DynamoDB, S3), OpenTofu / Terraform, GitHub Actions CI/CD, Docker.", desc_ko: "AWS (Cognito, IAM, Lambda, DynamoDB, S3), OpenTofu / Terraform, GitHub Actions CI/CD, Docker.", meta: ["AWS","OpenTofu","CI/CD"] },
   { id: "swift",    group: "skill", label: "Swift / iOS", desc: "SwiftUI, MapKit, ActivityKit, AVFoundation native development.", desc_ko: "SwiftUI, MapKit, ActivityKit, AVFoundation 네이티브 개발.", meta: ["SwiftUI","MapKit"] },
   { id: "tableau",  group: "skill", label: "Tableau",    desc: "Interactive dashboards for research & decision support.", desc_ko: "리서치 및 의사결정 지원을 위한 인터랙티브 대시보드.", meta: ["Dashboards"] },
   { id: "cv",       group: "skill", label: "Computer Vision", desc: "Real-time video analysis: YOLO detection, multi-object tracking, perspective transforms with OpenCV.", desc_ko: "실시간 영상 분석: YOLO 감지, 다중 객체 추적, OpenCV 기반 원근 변환.", meta: ["YOLO","OpenCV","Tracking"] },
@@ -73,17 +89,17 @@ const NODES = [
 ];
 
 const LINK_DEFS = [
-  ["me","gka","works at"], ["me","berkeley","studied at"], ["me","ucdavis","collaborated"],
+  ["me","gia","worked at"], ["me","frontsignal","works at"], ["gia","frontsignal","spun out"], ["me","berkeley","studied at"], ["me","ucdavis","collaborated"],
   ["me","alpha","built"], ["me","pathwise","built"], ["me","fnf","researched"],
   ["me","football","built"], ["me","harmony","built"], ["me","cleantech","built"],
-  ["gka","alpha","powers"], ["gka","cleantech","powers"],
+  ["gia","alpha","powers"], ["gia","cleantech","powers"], ["frontsignal","infra","uses"], ["frontsignal","ml","uses"],
   ["ucdavis","cleantech","collaborated on"],
   ["berkeley","fnf","hosts"], ["berkeley","pathwise","incubated"],
   ["alpha","python","uses"], ["alpha","postgres","uses"], ["alpha","neo4j","uses"],
   ["alpha","ml","uses"], ["alpha","spark","uses"], ["alpha","infra","uses"],
   ["cleantech","python","uses"], ["cleantech","ml","uses"], ["cleantech","sql","uses"],
   ["pathwise","swift","uses"], ["pathwise","python","uses"], ["pathwise","postgres","uses"], ["pathwise","infra","uses"],
-  ["fnf","tableau","uses"], ["fnf","sql","uses"], ["fnf","ml","uses"],
+  ["fnf","tableau","uses"],
   ["football","python","uses"], ["football","ml","uses"], ["football","cv","uses"],
   ["harmony","python","uses"], ["harmony","dsp","uses"],
   ["me","python","skills"], ["me","sql","skills"],
@@ -91,7 +107,7 @@ const LINK_DEFS = [
 
 /* Per-node glyph drawn inside the sphere (Rec 2) */
 const NODE_GLYPHS = {
-  me: "◎", gka: "⌂", berkeley: "▣", ucdavis: "▣",
+  me: "◎", gia: "⌂", frontsignal: "⌂", berkeley: "▣", ucdavis: "▣",
   alpha: "◈", cleantech: "◈", pathwise: "◉", fnf: "◆", football: "◐", harmony: "◑",
   python: "Py", sql: "SQL", postgres: "PG", neo4j: "N4",
   spark: "Sp", ml: "ML", infra: "Dev", swift: "Sw", tableau: "Tb",
@@ -305,32 +321,67 @@ function nodeRadius(node) {
   return Math.sqrt(Math.max(node.val, 1)) * 4;
 }
 
-/* Label with a subtle dark backing plate for legibility over links/nodes */
+/* Label with a subtle dark backing plate — placement follows compass sector */
+function labelPlacement(node) {
+  if (node.id === "me") {
+    return { textAlign: "center", textBaseline: "top" };
+  }
+  const a = node.__homeAngle ?? Math.atan2(node.y, node.x);
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  if (s < -0.45) return { textAlign: "center", textBaseline: "bottom" };
+  if (c > 0.45) return { textAlign: "left", textBaseline: "middle" };
+  if (s > 0.45) return { textAlign: "center", textBaseline: "top" };
+  return { textAlign: "right", textBaseline: "middle" };
+}
+
 function drawLabelPlain(node, ctx, scale, r, vs) {
   if (!Number.isFinite(node.x) || !Number.isFinite(node.y)) return;
   scale = safeScale(scale);
   const isHub = node.id === "me";
   const fontSize = Math.max((isHub ? 11 : 9.5) / scale, 3.4);
+  const pl = labelPlacement(node);
   ctx.font = `${isHub ? 700 : 500} ${fontSize}px Inter, Arial, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "top";
+  ctx.textAlign = pl.textAlign;
+  ctx.textBaseline = pl.textBaseline;
 
   const text = node.label;
   const tw = ctx.measureText(text).width;
   const padX = 4 / scale;
   const padY = 2 / scale;
-  const top = node.y + r + 4 / scale;
   const op = vs.opacity;
+  const g = 4 / scale;
 
-  // Backing plate — keeps text readable against lines and dimmed nodes
+  let tx, ty;
+  if (pl.textBaseline === "top") {
+    tx = node.x; ty = node.y + r + g;
+  } else if (pl.textBaseline === "bottom") {
+    tx = node.x; ty = node.y - r - g;
+  } else if (pl.textAlign === "left") {
+    tx = node.x + r + g; ty = node.y;
+  } else {
+    tx = node.x - r - g; ty = node.y;
+  }
+
+  let bx, by, bw, bh;
+  if (pl.textBaseline === "top") {
+    bx = tx - tw / 2 - padX; by = ty - padY; bw = tw + padX * 2; bh = fontSize + padY * 2;
+  } else if (pl.textBaseline === "bottom") {
+    bx = tx - tw / 2 - padX; by = ty - fontSize - padY; bw = tw + padX * 2; bh = fontSize + padY * 2;
+  } else if (pl.textAlign === "left") {
+    bx = tx - padX; by = ty - fontSize / 2 - padY; bw = tw + padX * 2; bh = fontSize + padY * 2;
+  } else {
+    bx = tx - tw - padX; by = ty - fontSize / 2 - padY; bw = tw + padX * 2; bh = fontSize + padY * 2;
+  }
+
   ctx.fillStyle = `rgba(8,12,18,${(vs.labelBright ? 0.72 : 0.45) * op})`;
-  roundRect(ctx, node.x - tw / 2 - padX, top - padY, tw + padX * 2, fontSize + padY * 2, 3 / scale);
+  roundRect(ctx, bx, by, bw, bh, 3 / scale);
   ctx.fill();
 
   ctx.fillStyle = vs.labelBright
     ? `rgba(236,242,248,${0.96 * op})`
     : `rgba(170,182,198,${0.7 * op})`;
-  ctx.fillText(text, node.x, top);
+  ctx.fillText(text, tx, ty);
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -520,22 +571,80 @@ function applyRendererMode() {
     .linkCanvasObjectMode(() => "after");
 }
 
-/* ---------- 4. Cluster forces (initial organic layout only) ---------- */
-function applyClusterForces(g) {
-  const fx = g.d3Force("x");
-  const fy = g.d3Force("y");
-  if (fx) { fx.strength(0.09).x(n => (GROUP_ANCHORS[n.group] || { x: 0 }).x); }
-  if (fy) { fy.strength(0.09).y(n => (GROUP_ANCHORS[n.group] || { y: 0 }).y); }
+/* ---------- 4. Deterministic home layout + focus springs ---------- */
+function canvasAspect() {
+  const w = canvasEl?.clientWidth || 800;
+  const h = canvasEl?.clientHeight || 600;
+  return Math.max(1, Math.min(1.85, w / Math.max(h, 1)));
 }
 
-/* ---------- 5. Click-to-center with magnetic reorganization ----------
-   force-graph's d3 engine won't reliably restart after it cools, so we drive
-   the motion ourselves with a per-node spring. The clicked node glides to the
-   view center; its neighbors settle on an inner ring and everything else on an
-   outer ring, so the whole graph magnetically reorganizes. force-graph's render
-   loop is always alive, so mutating node x/y repaints automatically. */
-const SPRING_K = 0.045;   // pull toward target (higher = snappier)
-const SPRING_D = 0.80;    // velocity damping (lower = more magnetic settle)
+function polarToXY(cx, cy, radius, angleRad, aspect) {
+  return {
+    x: cx + Math.cos(angleRad) * radius * aspect,
+    y: cy + Math.sin(angleRad) * radius,
+  };
+}
+
+function placeOnArc(list, cx, cy, radius, startAngle, endAngle, aspect, targetMap) {
+  const n = list.length;
+  if (!n) return;
+  list.forEach((node, i) => {
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    const a = startAngle + t * (endAngle - startAngle);
+    targetMap.set(node.id, polarToXY(cx, cy, radius, a, aspect));
+    node.__homeAngle = a;
+  });
+}
+
+function computeHomeLayout(cx = 0, cy = 0, aspect = null) {
+  aspect = aspect ?? canvasAspect();
+  const layout = new Map();
+  const me = byId("me");
+  if (me) {
+    layout.set("me", { x: cx, y: cy });
+    me.__homeAngle = 0;
+  }
+
+  graphData.nodes.forEach(n => {
+    if (n.id === "me") return;
+    const seed = HOME_SEEDS[n.id];
+    if (seed) {
+      layout.set(n.id, polarToXY(cx, cy, seed.r, seed.a, aspect));
+      n.__homeAngle = seed.a;
+    }
+  });
+
+  const skills = graphData.nodes
+    .filter(n => n.group === "skill")
+    .sort((a, b) => a.label.localeCompare(b.label));
+  placeOnArc(skills, cx, cy, SKILL_HOME.r, SKILL_HOME.a0, SKILL_HOME.a1, aspect, layout);
+
+  return layout;
+}
+
+function installHomeLayout() {
+  if (!Graph) return;
+  const c = Graph.centerAt();
+  const layout = computeHomeLayout(c.x, c.y + HOME_OFFSET_Y, canvasAspect());
+  layout.forEach((p, id) => {
+    const n = byId(id);
+    if (!n) return;
+    n.x = p.x;
+    n.y = p.y;
+    if (!focusNode) {
+      n.fx = p.x;
+      n.fy = p.y;
+      n.__vx = 0;
+      n.__vy = 0;
+      n.__pinned = true;
+    }
+    homePos.set(id, { x: p.x, y: p.y });
+  });
+}
+
+/* Click-to-center: spring animation to radial targets around the focused node. */
+const SPRING_K = 0.045;
+const SPRING_D = 0.80;
 const RING_INNER = 78;
 const RING_OUTER = 158;
 const homePos = new Map();
@@ -543,7 +652,8 @@ let layoutTargets = null;
 let layoutRaf = null;
 
 function captureHome() {
-  graphData.nodes.forEach(n => homePos.set(n.id, { x: n.x, y: n.y }));
+  if (homePos.size === 0) installHomeLayout();
+  else graphData.nodes.forEach(n => homePos.set(n.id, { x: n.x, y: n.y }));
 }
 
 function buildRadialTargets(focus) {
@@ -554,19 +664,15 @@ function buildRadialTargets(focus) {
   const others = visible.filter(n => n.id !== focus.id && !nb.has(n.id));
   const t = new Map();
   t.set(focus.id, { x: c.x, y: c.y });
-  // Stretch the rings horizontally to match the canvas aspect ratio, so the
-  // focused cluster fills the wide viewport instead of leaving empty sides.
-  const w = canvasEl.clientWidth || 800;
-  const h = canvasEl.clientHeight || 600;
-  const aspect = Math.max(1, Math.min(1.85, w / Math.max(h, 1)));
-  const place = (list, radius, offset) => {
-    list.forEach((n, i) => {
-      const a = -Math.PI / 2 + offset + (i * 2 * Math.PI) / Math.max(list.length, 1);
-      t.set(n.id, { x: c.x + Math.cos(a) * radius * aspect, y: c.y + Math.sin(a) * radius });
-    });
-  };
-  place(neigh, RING_INNER, 0);
-  place(others, RING_OUTER, 0.35);
+  const aspect = canvasAspect();
+  neigh.forEach((n, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(neigh.length, 1);
+    t.set(n.id, polarToXY(c.x, c.y, RING_INNER, a, aspect));
+  });
+  others.forEach((n, i) => {
+    const a = -Math.PI / 2 + 0.35 + (i * 2 * Math.PI) / Math.max(others.length, 1);
+    t.set(n.id, polarToXY(c.x, c.y, RING_OUTER, a, aspect));
+  });
   return t;
 }
 
@@ -649,8 +755,8 @@ function initGraph() {
     .nodeLabel(() => "")
     .nodeVisibility(isNodeVisible)
     .linkVisibility(isLinkVisible)
-    .warmupTicks(80)
-    .cooldownTime(3000)
+    .warmupTicks(0)
+    .cooldownTime(0)
     .linkDirectionalParticles(particleCount)
     .linkDirectionalParticleWidth(l => highlightLinks.has(l) ? 2 : 0)
     .linkDirectionalParticleSpeed(l => highlightLinks.has(l) ? 0.006 : 0)
@@ -694,33 +800,32 @@ function initGraph() {
   Graph.resumeAnimation();
   entranceStart = performance.now();
 
-  Graph.d3Force("charge").strength(-460);
-  Graph.d3Force("link").distance(l => {
+  Graph.d3Force("charge").strength(0);
+  const linkForce = Graph.d3Force("link");
+  linkForce.distance(l => {
     const sg = l.source.group || "";
     const tg = l.target.group || "";
     return (sg === "skill" || tg === "skill") ? 76 : 116;
   });
-  applyClusterForces(Graph);
+  linkForce.strength(0);
 
   sizeGraph();
-  [150, 500, 1000, 1800].forEach(t =>
-    setTimeout(() => { sizeGraph(); fitGraph(500); }, t)
+  installHomeLayout();
+  graphData.nodes.forEach(n => {
+    if (Number.isFinite(n.x) && Number.isFinite(n.y)) {
+      n.fx = n.x; n.fy = n.y; n.__pinned = true;
+    }
+  });
+  if (Graph.cooldownTicks) Graph.cooldownTicks(Infinity);
+  if (Graph.cooldownTime) Graph.cooldownTime(Infinity);
+  if (Graph.d3ReheatSimulation) Graph.d3ReheatSimulation();
+
+  [80, 300, 600].forEach(t =>
+    setTimeout(() => { sizeGraph(); if (!focusNode) fitGraph(400); }, t)
   );
   setTimeout(() => {
     if (Graph && !focusNode) baseZoom = Graph.zoom();
-    captureHome();
-    // Hold the engine permanently "running" so the render loop never stops
-    // painting (hover lift, reveal, focus and entrance all animate reliably).
-    // Pin every node to its settled spot so the warm engine doesn't drift them.
-    graphData.nodes.forEach(n => {
-      if (Number.isFinite(n.x) && Number.isFinite(n.y)) {
-        n.fx = n.x; n.fy = n.y; n.__pinned = true;
-      }
-    });
-    if (Graph.cooldownTicks) Graph.cooldownTicks(Infinity);
-    if (Graph.cooldownTime) Graph.cooldownTime(Infinity);
-    if (Graph.d3ReheatSimulation) Graph.d3ReheatSimulation();
-  }, 2200);
+  }, 650);
   if (/[?&]debug=1/.test(location.search)) {
     window.__G = Graph;
     window.__focusOnNode = focusOnNode;
@@ -735,8 +840,15 @@ function initGraph() {
 function fitGraph(ms) {
   if (!Graph || focusNode) return;
   const h = canvasEl.clientHeight || canvasEl.offsetHeight || 600;
-  const pad = Math.round(Math.max(46, Math.min(96, h * 0.13)));
-  Graph.zoomToFit(ms || 400, pad);
+  const w = canvasEl.clientWidth || canvasEl.offsetWidth || 800;
+  /* side labels run ~120px past their node, so pad by width as well as height */
+  const pad = Math.round(Math.max(46, Math.min(130, h * 0.13, w * 0.17), Math.min(130, w * (w < 560 ? 0.26 : 0.15))));
+  const dur = ms || 400;
+  Graph.zoomToFit(dur, pad, isNodeVisible);
+  const hub = byId("me");
+  if (hub && Number.isFinite(hub.x) && Number.isFinite(hub.y)) {
+    Graph.centerAt(hub.x, hub.y, dur);
+  }
 }
 
 let __refitTimer = null;
@@ -745,8 +857,8 @@ function sizeGraph() {
   const w = canvasEl.clientWidth || canvasEl.offsetWidth || 800;
   const h = canvasEl.clientHeight || canvasEl.offsetHeight || 600;
   Graph.width(w).height(h);
-  // Re-fit to the resized canvas so the entire graph stays visible.
   if (!focusNode) {
+    installHomeLayout();
     clearTimeout(__refitTimer);
     __refitTimer = setTimeout(() => fitGraph(400), 160);
   }
@@ -802,6 +914,8 @@ function refreshVisibility() {
     } else {
       unfocus();
     }
+  } else {
+    setTimeout(() => fitGraph(400), 120);
   }
 }
 
@@ -823,6 +937,38 @@ document.querySelectorAll(".legend-item").forEach(item => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
   });
 });
+
+/* Quick-filter preset dispatcher */
+window.__applyGraphFilter = function (filterType) {
+  if (filterType === "all") {
+    unfocus();
+    activeGroups = new Set(["person", "org", "project"]);
+    document.querySelectorAll(".legend-item").forEach(item => {
+      const g = item.dataset.group;
+      if (activeGroups.has(g)) item.classList.add("active");
+      else item.classList.remove("active");
+    });
+    refreshVisibility();
+  } else if (filterType === "quant") {
+    activeGroups = new Set(["person", "org", "project", "skill"]);
+    document.querySelectorAll(".legend-item").forEach(item => item.classList.add("active"));
+    refreshVisibility();
+    const target = byId("alpha") || byId("gia");
+    if (target) setTimeout(() => focusOnNode(target), 80);
+  } else if (filterType === "ai") {
+    activeGroups = new Set(["person", "org", "project", "skill"]);
+    document.querySelectorAll(".legend-item").forEach(item => item.classList.add("active"));
+    refreshVisibility();
+    const target = byId("frontsignal") || byId("infra");
+    if (target) setTimeout(() => focusOnNode(target), 80);
+  } else if (filterType === "fullstack") {
+    activeGroups = new Set(["person", "org", "project", "skill"]);
+    document.querySelectorAll(".legend-item").forEach(item => item.classList.add("active"));
+    refreshVisibility();
+    const target = byId("pathwise") || byId("postgres");
+    if (target) setTimeout(() => focusOnNode(target), 80);
+  }
+};
 
 /* ---------- 9. Detail panel ---------- */
 const panelDefault = document.querySelector(".panel-default");
@@ -885,7 +1031,7 @@ const I18N = {
     "production data pipelines, multi-terabyte data lakes and warehouses, and ML/NLP systems — from SEC filing graphs to real-time routing engines.",
     "프로덕션 데이터 파이프라인, 멀티 테라바이트 데이터 레이크·웨어하우스, ML/NLP 시스템을 — SEC 공시 그래프부터 실시간 라우팅 엔진까지."
   ],
-  byline_role: ["Financial Data Analyst, Global Key Advisors", "재무 데이터 분석가, Global Key Advisors"],
+  byline_role: ["Financial Data Analyst, Global Insight Advisors", "재무 데이터 분석가, Global Insight Advisors"],
   metric_label: ["Filings ingested", "수집한 공시"],
   metric_sub: ["33M records · 28K entities", "3,300만 레코드 · 28K 기업"],
   metric_live: ["Pipeline live", "파이프라인 가동 중"],
@@ -953,7 +1099,7 @@ const I18N = {
   lang_native: ["Native", "원어민"],
   about_lang_detail: ["2 years lived in Korea during military service (2022–2024). Comfortable working and presenting in both languages.", "군 복무로 한국에서 2년 거주 (2022–2024). 두 언어 모두로 업무와 발표가 가능합니다."],
   contact_title: ["Get in touch", "연락처"],
-  contact_sub: ["Open to data engineering & analytics roles. Let's talk.", "데이터 엔지니어링 및 분석 직무에 열려 있습니다. 편하게 연락 주세요."],
+  contact_sub: ["Open to Opportunities. Let's talk.", "새로운 기회에 열려 있습니다. 편하게 연락 주세요."],
   footer_built: ["Built with vanilla JS + force-graph · hosted on Cloudflare Workers", "바닐라 JS + force-graph로 제작 · Cloudflare Workers 호스팅"],
 };
 
